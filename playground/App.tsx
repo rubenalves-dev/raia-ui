@@ -21,7 +21,7 @@ import {
   Spinner,
   SpinnerSize,
   SpinnerVariant,
-  Switch,
+  SwitchRadio,
   Textarea,
   createClickOutside,
   createDisclosure,
@@ -171,7 +171,9 @@ export function App() {
       });
       required(p.date, { message: "Please select a date" });
       validate(p.terms as FieldPath<boolean>, ({ value }) =>
-        value ? null : { kind: "required", message: "You must accept the terms" },
+        value
+          ? null
+          : { kind: "required", message: "You must accept the terms" },
       );
       minLength(p.bio, 10, {
         message: "Bio must be at least 10 characters",
@@ -627,14 +629,16 @@ export function App() {
                     Accept terms &amp; conditions
                   </label>
                 </div>
-                <Show when={form.terms().invalid() && form.terms().firstError()}>
+                <Show
+                  when={form.terms().invalid() && form.terms().firstError()}
+                >
                   {(msg) => <p class="pg-field-error">{msg()}</p>}
                 </Show>
               </div>
 
               <div class="pg-field">
                 <div class="pg-row">
-                  <Switch
+                  <SwitchRadio
                     id="pg-form-notifications"
                     field={form.notifications as FieldNode<boolean>}
                   />
@@ -663,7 +667,9 @@ export function App() {
                 <span class="pg-field-label">Plan</span>
                 <RadioGroup
                   id="pg-form-plan"
-                  field={form.plan as FieldNode<string | number | boolean | null>}
+                  field={
+                    form.plan as FieldNode<string | number | boolean | null>
+                  }
                   options={PLAN_OPTIONS}
                   required
                 />
@@ -783,7 +789,7 @@ export function App() {
               </span>
               <div class="pg-row">
                 <label class="pg-row">
-                  <Switch
+                  <SwitchRadio
                     value={standaloneSwitch()}
                     onChange={setStandaloneSwitch}
                   />
@@ -826,8 +832,8 @@ export function App() {
                 <DatePicker disabled value="2026-11-27" />
                 <Checkbox invalid value={false} />
                 <Checkbox disabled value={true} />
-                <Switch invalid value={false} />
-                <Switch disabled value={true} />
+                <SwitchRadio invalid value={false} />
+                <SwitchRadio disabled value={true} />
                 <Textarea invalid value="Invalid textarea" rows={2} />
                 <Textarea disabled value="Disabled textarea" rows={2} />
                 <RadioGroup

@@ -2,7 +2,7 @@ import { omitFieldProps, useField } from "../utils";
 import "./Switch.scss";
 import { SwitchProps } from "./Switch.types";
 
-export function Switch(props: SwitchProps) {
+export function SwitchRadio(props: SwitchProps) {
   const field = useField(props);
   const rest = omitFieldProps(props);
 
