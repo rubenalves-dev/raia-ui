@@ -204,6 +204,15 @@ body {
   color: #475569;
 }
 
+.pg-layout-cell {
+  padding: 0.65rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  font-size: 0.85rem;
+  color: #334155;
+}
+
 .pg-disclosure-panel {
   margin-top: 0.75rem;
   padding: 0.9rem 1rem;

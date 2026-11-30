@@ -1,15 +1,23 @@
 import { For, Show, createMemo, createSignal } from "solid-js";
 import {
+  Avatar,
+  AvatarShape,
+  AVATAR_SIZES,
   Badge,
   BadgeVariant,
   Button,
   ButtonSize,
   ButtonVariant,
+  Card,
+  CardPadding,
+  CardVariant,
   Checkbox,
+  Combobox,
   DatePicker,
   Divider,
   FieldNode,
   FieldPath,
+  Grid,
   ICONS,
   Icon,
   IconName,
@@ -18,9 +26,14 @@ import {
   Input,
   RadioGroup,
   RadioOption,
+  SpaceToken,
   Spinner,
   SpinnerSize,
   SpinnerVariant,
+  Stack,
+  StackAlign,
+  StackDirection,
+  StackJustify,
   SwitchRadio,
   Textarea,
   createClickOutside,
@@ -30,7 +43,6 @@ import {
   createTooltip,
   email,
   minLength,
-  Combobox,
   required,
   validate,
 } from "raia-ui";
@@ -72,6 +84,43 @@ const PLACEMENTS: Placement[] = [
   "right",
 ];
 const ALL_ICONS = Object.keys(ICONS) as IconName[];
+
+const GRID_COL_OPTIONS: number[] = [1, 2, 3, 4];
+const GRID_GAP_OPTIONS: SpaceToken[] = [0, 1, 2, 3, 4, 6, 8];
+const STACK_DIRECTIONS: StackDirection[] = [
+  "row",
+  "column",
+  "row-reverse",
+  "column-reverse",
+];
+const STACK_ALIGNS: StackAlign[] = [
+  "start",
+  "center",
+  "end",
+  "stretch",
+  "baseline",
+];
+const STACK_JUSTIFIES: StackJustify[] = [
+  "start",
+  "center",
+  "end",
+  "between",
+  "around",
+  "evenly",
+];
+const AVATAR_PRESET_SIZES = Object.keys(
+  AVATAR_SIZES,
+) as (keyof typeof AVATAR_SIZES)[];
+const CARD_VARIANTS: CardVariant[] = [
+  "default",
+  "outlined",
+  "elevated",
+  "ghost",
+];
+const CARD_PADDINGS: CardPadding[] = ["none", "sm", "md", "lg"];
+const AVATAR_IMAGE = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#2563eb"/><circle cx="32" cy="24" r="12" fill="#ffffff"/><path d="M12 62c0-12 9-20 20-20s20 8 20 20" fill="#ffffff"/></svg>',
+)}`;
 
 const ROLE_OPTIONS: ComboboxOption[] = [
   { label: "Frontend Engineer", value: "frontend" },
@@ -146,6 +195,18 @@ export function App() {
     placement: "right",
     delay: 150,
   }));
+
+  // Grid + Stack demo
+  const [gridCols, setGridCols] = createSignal(3);
+  const [gridGap, setGridGap] = createSignal<SpaceToken>(3);
+  const [stackDirection, setStackDirection] =
+    createSignal<StackDirection>("row");
+  const [stackAlign, setStackAlign] = createSignal<StackAlign>("center");
+  const [stackJustify, setStackJustify] = createSignal<StackJustify>("start");
+  const [stackWrap, setStackWrap] = createSignal(false);
+
+  // Avatar demo
+  const [avatarShape, setAvatarShape] = createSignal<AvatarShape>("circle");
 
   // Forms demo
   const form = createForm(
@@ -521,6 +582,311 @@ export function App() {
                 <Button variant="outline">Right</Button>
               </Tooltip>
             </div>
+          </div>
+        </section>
+
+        {/* Grid + Stack */}
+        <section class="pg-card">
+          <div class="pg-card-header">
+            <div>
+              <h3 class="pg-card-title">Grid + Stack</h3>
+              <p class="pg-card-desc">
+                Layout primitives for equal-column grids and flex-based stacks.
+              </p>
+            </div>
+            <span class="pg-code">
+              grid: {gridCols()} cols / gap {String(gridGap())}
+            </span>
+          </div>
+
+          <div class="pg-group">
+            <div class="pg-controls">
+              <label class="pg-row">
+                <span class="pg-label">Cols</span>
+                <select
+                  class="pg-select"
+                  value={gridCols()}
+                  onChange={(e) => setGridCols(Number(e.currentTarget.value))}
+                >
+                  <For each={GRID_COL_OPTIONS}>
+                    {(cols) => <option value={cols}>{cols}</option>}
+                  </For>
+                </select>
+              </label>
+
+              <label class="pg-row">
+                <span class="pg-label">Gap</span>
+                <select
+                  class="pg-select"
+                  value={String(gridGap())}
+                  onChange={(e) =>
+                    setGridGap(Number(e.currentTarget.value) as SpaceToken)
+                  }
+                >
+                  <For each={GRID_GAP_OPTIONS}>
+                    {(gap) => <option value={gap}>{gap}</option>}
+                  </For>
+                </select>
+              </label>
+            </div>
+
+            <Grid cols={gridCols()} gap={gridGap()} rowGap={4} align="stretch">
+              <For each={[1, 2, 3, 4, 5, 6]}>
+                {(item) => (
+                  <div
+                    class="pg-layout-cell"
+                    style={{ "text-align": "center" }}
+                  >
+                    Item {item}
+                  </div>
+                )}
+              </For>
+            </Grid>
+          </div>
+
+          <div class="pg-group">
+            <span class="pg-label">Responsive auto-fit (minColWidth)</span>
+            <Grid minColWidth="180px" gap={2}>
+              <For each={["One", "Two", "Three", "Four", "Five"]}>
+                {(item) => <div class="pg-layout-cell">{item}</div>}
+              </For>
+            </Grid>
+          </div>
+
+          <div class="pg-group">
+            <div class="pg-controls">
+              <label class="pg-row">
+                <span class="pg-label">Direction</span>
+                <select
+                  class="pg-select"
+                  value={stackDirection()}
+                  onChange={(e) =>
+                    setStackDirection(e.currentTarget.value as StackDirection)
+                  }
+                >
+                  <For each={STACK_DIRECTIONS}>
+                    {(direction) => (
+                      <option value={direction}>{direction}</option>
+                    )}
+                  </For>
+                </select>
+              </label>
+
+              <label class="pg-row">
+                <span class="pg-label">Align</span>
+                <select
+                  class="pg-select"
+                  value={stackAlign()}
+                  onChange={(e) =>
+                    setStackAlign(e.currentTarget.value as StackAlign)
+                  }
+                >
+                  <For each={STACK_ALIGNS}>
+                    {(align) => <option value={align}>{align}</option>}
+                  </For>
+                </select>
+              </label>
+
+              <label class="pg-row">
+                <span class="pg-label">Justify</span>
+                <select
+                  class="pg-select"
+                  value={stackJustify()}
+                  onChange={(e) =>
+                    setStackJustify(e.currentTarget.value as StackJustify)
+                  }
+                >
+                  <For each={STACK_JUSTIFIES}>
+                    {(justify) => <option value={justify}>{justify}</option>}
+                  </For>
+                </select>
+              </label>
+
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setStackWrap((v) => !v)}
+              >
+                Wrap: {stackWrap() ? "on" : "off"}
+              </Button>
+            </div>
+
+            <Stack
+              direction={stackDirection()}
+              align={stackAlign()}
+              justify={stackJustify()}
+              gap={2}
+              wrap={stackWrap()}
+            >
+              <For each={["A", "B", "C", "D"]}>
+                {(item) => <div class="pg-layout-cell">Stack {item}</div>}
+              </For>
+            </Stack>
+          </div>
+        </section>
+
+        {/* Avatar */}
+        <section class="pg-card">
+          <div class="pg-card-header">
+            <div>
+              <h3 class="pg-card-title">Avatar</h3>
+              <p class="pg-card-desc">
+                Image, initials, and icon fallbacks with preset or custom sizes.
+              </p>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                setAvatarShape((s) => (s === "circle" ? "square" : "circle"))
+              }
+            >
+              Shape: {avatarShape()}
+            </Button>
+          </div>
+
+          <div class="pg-group">
+            <span class="pg-label">Sizes ({avatarShape()})</span>
+            <div class="pg-row">
+              <For each={AVATAR_PRESET_SIZES}>
+                {(size) => (
+                  <div class="pg-spinner-cell">
+                    <Avatar
+                      src={AVATAR_IMAGE}
+                      alt="Ada Lovelace"
+                      name="Ada Lovelace"
+                      size={size}
+                      shape={avatarShape()}
+                    />
+                    <span>
+                      {size} / {AVATAR_SIZES[size]}px
+                    </span>
+                  </div>
+                )}
+              </For>
+              <div class="pg-spinner-cell">
+                <Avatar name="Custom 56" size={56} shape={avatarShape()} />
+                <span>56px</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pg-group">
+            <span class="pg-label">Fallbacks</span>
+            <div class="pg-row">
+              <div class="pg-spinner-cell">
+                <Avatar name="Grace Hopper" size="xl" shape="circle" />
+                <span>name to initials</span>
+              </div>
+              <div class="pg-spinner-cell">
+                <Avatar name="Radia" size="xl" shape="circle" />
+                <span>single word</span>
+              </div>
+              <div class="pg-spinner-cell">
+                <Avatar initials="AL" size="xl" shape="circle" />
+                <span>explicit initials</span>
+              </div>
+              <div class="pg-spinner-cell">
+                <Avatar
+                  src="/this-avatar-does-not-exist.png"
+                  name="Broken Image"
+                  size="xl"
+                  shape="circle"
+                />
+                <span>broken image</span>
+              </div>
+              <div class="pg-spinner-cell">
+                <Avatar size="xl" shape="circle" />
+                <span>icon fallback</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Card */}
+        <section class="pg-card">
+          <div class="pg-card-header">
+            <div>
+              <h3 class="pg-card-title">Card</h3>
+              <p class="pg-card-desc">
+                Compound card with variants, padding levels, and header/footer
+                slots.
+              </p>
+            </div>
+          </div>
+
+          <div class="pg-group">
+            <span class="pg-label">Variants (implicit header)</span>
+            <Grid cols={2} gap={3}>
+              <For each={CARD_VARIANTS}>
+                {(variant) => (
+                  <Card.Root
+                    variant={variant}
+                    title={variant}
+                    description={`${variant} card variant`}
+                  >
+                    <Card.Body>
+                      <span class="pg-code">Card body</span>
+                    </Card.Body>
+                  </Card.Root>
+                )}
+              </For>
+            </Grid>
+          </div>
+
+          <div class="pg-group">
+            <span class="pg-label">Padding</span>
+            <Grid cols={4} gap={2}>
+              <For each={CARD_PADDINGS}>
+                {(padding) => (
+                  <Card.Root variant="outlined" padding={padding} interactive>
+                    <Card.Body>
+                      <span class="pg-code">padding: {padding}</span>
+                    </Card.Body>
+                  </Card.Root>
+                )}
+              </For>
+            </Grid>
+          </div>
+
+          <div class="pg-group">
+            <span class="pg-label">Composed: Header + Footer</span>
+            <Card.Root variant="elevated" padding="md">
+              <Card.Header
+                title="Team member"
+                description="Composed card parts"
+              >
+                <Badge variant="success">Active</Badge>
+              </Card.Header>
+              <Card.Body>
+                <Stack direction="column" gap={3} align="start">
+                  <Stack gap={2} align="center">
+                    <Avatar
+                      src={AVATAR_IMAGE}
+                      alt="Ada Lovelace"
+                      name="Ada Lovelace"
+                      size="lg"
+                      shape="circle"
+                    />
+                    <div>
+                      <strong>Ada Lovelace</strong>
+                      <div class="pg-card-desc">Frontend Engineer</div>
+                    </div>
+                  </Stack>
+                  <p class="pg-card-desc">
+                    Builds accessible interfaces and teaches playground demos.
+                  </p>
+                </Stack>
+              </Card.Body>
+              <Card.Footer>
+                <Stack gap={2}>
+                  <Button size="sm">Follow</Button>
+                  <Button size="sm" variant="outline">
+                    Message
+                  </Button>
+                </Stack>
+              </Card.Footer>
+            </Card.Root>
           </div>
         </section>
       </div>
